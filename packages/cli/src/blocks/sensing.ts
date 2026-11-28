@@ -52,6 +52,10 @@ function resolveQuestionExpression(
     );
   }
   if (questionBlock.opcode === "sensing_answer") return "myStage.answer";
+  if (questionBlock.opcode === "sensing_keyoptions") {
+    const field = readFieldString(questionBlock.fields, "KEY_OPTION");
+    return JSON.stringify(field ?? "space");
+  }
   if (questionBlock.opcode.startsWith("operator_")) {
     return (
       generateOperatorBlockCode(target, questionBlock, spriteVar) ??
@@ -61,24 +65,19 @@ function resolveQuestionExpression(
   return JSON.stringify("");
 }
 
-function resolveKeyOption(target: ScratchTarget, block: ScratchBlock): string {
+function resolveKeyOption(
+  target: ScratchTarget,
+  block: ScratchBlock,
+  spriteVar: string,
+): string {
   const fieldValue = readFieldString(block.fields, "KEY_OPTION");
-  if (fieldValue !== null) return fieldValue;
+  if (fieldValue !== null) return JSON.stringify(fieldValue);
 
   const input = block.inputs["KEY_OPTION"];
-  if (!Array.isArray(input)) return "space";
+  if (!Array.isArray(input)) return JSON.stringify("space");
 
-  const value = input[1];
-  if (Array.isArray(value) && typeof value[1] === "string") {
-    return value[1];
-  }
-  if (typeof value === "string") {
-    const menuBlock = target.blocks[value];
-    if (menuBlock) {
-      return readFieldString(menuBlock.fields, "KEY_OPTION") ?? "space";
-    }
-  }
-  return "space";
+  return resolveQuestionExpression(target, block, spriteVar, "KEY_OPTION") ||
+    JSON.stringify("space");
 }
 
 /**
@@ -95,7 +94,7 @@ export function generateSensingBlockCode(
     case "sensing_answer":
       return "myStage.answer";
     case "sensing_keypressed":
-      return `myStage.isKeyPressed(${JSON.stringify(resolveKeyOption(target, block))})`;
+      return `myStage.isKeyPressed(${resolveKeyOption(target, block, spriteVar)})`;
     case "sensing_touchingobject": {
       const menuBlockId = readInputBlockId(block.inputs, "TOUCHINGOBJECTMENU");
       if (!menuBlockId) return "false";

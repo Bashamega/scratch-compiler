@@ -10,7 +10,7 @@ import { loadCostumeImage } from "./costumeImage";
 import { ScratchEventBus, type ScratchEventHandler } from "../events/eventBus";
 import { AskAndWaitComponent } from "../components/ask-and-wait";
 import { SoundPlayer } from "./sound";
-import { isKeyPressed } from "../blocks/events/onKey";
+import { isKeyPressed, startKeyStateTracking } from "../blocks/events/onKey";
 
 export class Stage {
   stage: ScratchTarget;
@@ -30,6 +30,7 @@ export class Stage {
 
   constructor(data: ScratchTarget, container: HTMLDivElement | string) {
     if (!data.isStage) throw new Error("Please pass a stage not sprite");
+    startKeyStateTracking();
     this.stage = data;
     this.soundPlayer = new SoundPlayer(data);
     this.currentCostume = data.costumes[data.currentCostume ?? 0];
