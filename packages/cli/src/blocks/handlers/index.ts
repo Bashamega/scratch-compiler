@@ -133,7 +133,12 @@ export function generateBlockCode(
         generateExpressionCode,
       );
     case "looks":
-      return generateLooksBlockCode(target, block, spriteVar);
+      return generateLooksBlockCode(
+        target,
+        block,
+        spriteVar,
+        generateExpressionCode,
+      );
     case "sensing":
       return generateSensingBlockCode(target, block, spriteVar);
     case "operator":

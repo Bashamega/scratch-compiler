@@ -332,6 +332,18 @@ export class Sprite {
       this.draw(this.stage)
     )
   }
+  setSizeTo(size: number) {
+    if (!Number.isFinite(size)) {
+      console.warn(
+        `[Sprite] setSizeTo expected a finite number, received ${size}`,
+      );
+      return;
+    }
+    this.data.size = size;
+    if (this.stage) {
+      this.draw(this.stage);
+    }
+  }
 
   /**
    * Checks if this sprite is touching another object.
