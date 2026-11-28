@@ -312,6 +312,26 @@ export class Sprite {
       this.draw(this.stage);
     }
   }
+  motionSetY(y:number) {
+    if (!Number.isFinite(y)) {
+      console.warn(`[Sprite] move expected a finite number, received ${y}`);
+      return;
+    }
+    this.data.y = y;
+    if(this.stage) (
+      this.draw(this.stage)
+    )
+  }
+  motionSetX(x:number) {
+    if (!Number.isFinite(x)) {
+      console.warn(`[Sprite] move expected a finite number, received ${x}`);
+      return;
+    }
+    this.data.x = x;
+    if(this.stage) (
+      this.draw(this.stage)
+    )
+  }
 
   /**
    * Checks if this sprite is touching another object.

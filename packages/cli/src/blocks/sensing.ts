@@ -93,6 +93,10 @@ export function generateSensingBlockCode(
       return `await myStage.askAndWait(String(${resolveQuestionExpression(target, block, spriteVar)}));`;
     case "sensing_answer":
       return "myStage.answer";
+    case "sensing_mousex":
+      return "(myStage.konvaStage.getPointerPosition()?.x ?? myStage.logicalWidth / 2) - myStage.logicalWidth / 2";
+    case "sensing_mousey":
+      return "myStage.logicalHeight / 2 - (myStage.konvaStage.getPointerPosition()?.y ?? myStage.logicalHeight / 2)";
     case "sensing_keypressed":
       return `myStage.isKeyPressed(${resolveKeyOption(target, block, spriteVar)})`;
     case "sensing_touchingobject": {
