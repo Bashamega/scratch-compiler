@@ -54,7 +54,7 @@ function generateSequenceResult(
     }
 
     const blockCode = generateBlockCode(target, block, spriteVar);
-    if (blockMayYield(target, block)) yields = true;
+    if (blockAlwaysYields(target, block)) yields = true;
     if (blockCode) {
       code.push(blockCode);
     } else {
@@ -67,7 +67,8 @@ function generateSequenceResult(
   return { code: code.join("\n"), yields };
 }
 
-function blockMayYield(
+// A loop may omit its fallback timer only if its body cannot finish without yielding.
+function blockAlwaysYields(
   target: ScratchTarget,
   block: ScratchBlock,
   visited = new Set<string>(),
@@ -75,28 +76,20 @@ function blockMayYield(
   switch (block.opcode) {
     case "control_wait":
     case "control_forever":
-    case "control_repeat_until":
     case "sensing_askandwait":
     case "sound_playuntildone":
-    case "event_broadcastandwait":
       return true;
-    case "control_if":
-      return sequenceMayYield(
-        target,
-        readInputBlockId(block.inputs, "SUBSTACK"),
-        visited,
-      );
     case "control_if_else":
       return (
-        sequenceMayYield(
+        sequenceAlwaysYields(
           target,
           readInputBlockId(block.inputs, "SUBSTACK"),
-          visited,
-        ) ||
-        sequenceMayYield(
+          new Set(visited),
+        ) &&
+        sequenceAlwaysYields(
           target,
           readInputBlockId(block.inputs, "SUBSTACK2"),
-          visited,
+          new Set(visited),
         )
       );
     default:
@@ -104,7 +97,7 @@ function blockMayYield(
   }
 }
 
-function sequenceMayYield(
+function sequenceAlwaysYields(
   target: ScratchTarget,
   startBlockId: string | null,
   visited = new Set<string>(),
@@ -116,7 +109,7 @@ function sequenceMayYield(
 
     const block = target.blocks[currentBlockId];
     if (!block) return false;
-    if (blockMayYield(target, block, visited)) return true;
+    if (blockAlwaysYields(target, block, visited)) return true;
     currentBlockId = block.next;
   }
   return false;
