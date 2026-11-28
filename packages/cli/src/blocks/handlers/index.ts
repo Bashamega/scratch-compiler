@@ -126,7 +126,12 @@ export function generateBlockCode(
   const [category] = block.opcode.split("_");
   switch (category) {
     case "motion":
-      return generateMotionBlockCode(block, spriteVar);
+      return generateMotionBlockCode(
+        target,
+        block,
+        spriteVar,
+        generateExpressionCode,
+      );
     case "looks":
       return generateLooksBlockCode(target, block, spriteVar);
     case "sensing":
@@ -167,6 +172,8 @@ function generateExpressionCode(
   if (
     block.opcode === "sensing_answer" ||
     block.opcode === "sensing_keypressed" ||
+    block.opcode === "sensing_mousex" ||
+    block.opcode === "sensing_mousey" ||
     block.opcode === "sensing_touchingobject" ||
     block.opcode === "sensing_touchingcolor"
   ) {
