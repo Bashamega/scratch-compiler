@@ -29,6 +29,14 @@ export function generateMotionBlockCode(
       const y = readNumericInput(block.inputs, "Y", 0);
       return `${spriteVar}.gotoXY(${x}, ${y});`;
     }
+    case "motion_sety": {
+      const y = readNumericInput(block.inputs, "Y", 0);
+      return `${spriteVar}.motionSetY(${y})`;
+    }
+    case "motion_setx": {
+      const x = readNumericInput(block.inputs, "X", 0);
+      return `${spriteVar}.motionSetX(${x})`;
+    }
     default:
       return null;
   }
