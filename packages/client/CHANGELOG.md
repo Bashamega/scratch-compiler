@@ -1,5 +1,16 @@
 # @scratch-compiler/client
 
+## 1.4.0
+
+### Minor Changes
+
+- 8e25431: Upgrade Typescript to the latest version
+
+### Patch Changes
+
+- Updated dependencies [8e25431]
+  - @scratch-compiler/types@0.2.0
+
 ## 1.3.0
 
 ### Minor Changes
