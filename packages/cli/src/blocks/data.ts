@@ -1,6 +1,10 @@
 import type { ScratchBlock, ScratchTarget } from "@scratch-compiler/types";
 import { resolveTargetIdentifier } from "../ident";
-import { readFieldString, resolveNumericValue } from "./utils";
+import {
+  generateListItemReplacementCode,
+  readFieldString,
+  resolveNumericValue,
+} from "./utils";
 import { generateOperatorBlockCode } from "./operator";
 import { generateSensingBlockCode } from "./sensing";
 
@@ -48,6 +52,54 @@ function readPrimitiveInput(inputs: ScratchBlock["inputs"], name: string): unkno
     return value[1];
   }
   return value;
+}
+
+function resolveInputExpression(
+  target: ScratchTarget,
+  spriteVar: string,
+  input: unknown,
+): string {
+  if (!Array.isArray(input)) return "0";
+
+  const value = input[1];
+  if (typeof value === "string") {
+    if (target.blocks[value]) {
+      return resolveValueExpression(target, spriteVar, value);
+    }
+
+    const number = resolveNumericValue(value);
+    return number === null ? JSON.stringify(value) : String(number);
+  }
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return String(value);
+  }
+  if (Array.isArray(value) && value.length >= 2) {
+    const [type, primitive, id] = value;
+    if (type === 12 && typeof primitive === "string") {
+      return resolveTargetIdentifier(
+        target,
+        spriteVar,
+        primitive,
+        typeof id === "string" ? id : null,
+        "variable",
+      );
+    }
+    if (type === 13 && typeof primitive === "string") {
+      return resolveTargetIdentifier(
+        target,
+        spriteVar,
+        primitive,
+        typeof id === "string" ? id : null,
+        "list",
+      );
+    }
+
+    const number = resolveNumericValue(primitive);
+    if (number !== null) return String(number);
+    if (typeof primitive === "string") return JSON.stringify(primitive);
+  }
+
+  return "0";
 }
 
 function resolveValueExpression(
@@ -153,6 +205,25 @@ export function generateDataBlockCode(
       const indexPrimitive = readPrimitiveInput(block.inputs, "INDEX");
       const index = resolveNumericValue(indexPrimitive) ?? 1;
       return `${ident}.splice(Math.max(0, (${index}) - 1), 0, ${itemExpr}); myStage.renderList(${JSON.stringify(list.label)}, ${ident});`;
+    }
+    case "data_replaceitemoflist": {
+      const list = getFieldTuple(block.fields, "LIST");
+      if (!list) return null;
+      const ident = resolveListIdent(target, spriteVar, list);
+      const itemExpr = resolveInputExpression(
+        target,
+        spriteVar,
+        block.inputs.ITEM,
+      );
+      const indexExpr = block.inputs.INDEX
+        ? resolveInputExpression(target, spriteVar, block.inputs.INDEX)
+        : "1";
+      return generateListItemReplacementCode(
+        ident,
+        list.label,
+        indexExpr,
+        itemExpr,
+      );
     }
     case "data_showlist": {
       const name = readFieldString(block.fields, "LIST");
