@@ -67,6 +67,16 @@ export function readNumericInput(
   return value ?? fallback;
 }
 
+export function generateListItemReplacementCode(
+  listIdentifier: string,
+  listName: string,
+  indexExpression: string,
+  itemExpression: string,
+): string {
+  const listNameExpression = JSON.stringify(listName);
+  return `(() => { const value = String(${indexExpression}).toLowerCase(); const index = value === "last" ? ${listIdentifier}.length - 1 : value === "random" || value === "any" ? Math.floor(Math.random() * ${listIdentifier}.length) : Math.floor(Number(value)) - 1; if (index >= 0 && index < ${listIdentifier}.length) { ${listIdentifier}[index] = ${itemExpression}; myStage.renderList(${listNameExpression}, ${listIdentifier}); } })();`;
+}
+
 // Predicate to detect tuple metadata slots used in Scratch block arrays
 export function isTupleMetadataSlot(entry: unknown): boolean {
   if (typeof entry === "string") {

@@ -1,6 +1,10 @@
 import type { ScratchBlock, ScratchTarget } from "@scratch-compiler/types";
 import { resolveTargetIdentifier } from "../ident";
-import { readFieldString, resolveNumericValue } from "./utils";
+import {
+  generateListItemReplacementCode,
+  readFieldString,
+  resolveNumericValue,
+} from "./utils";
 import { generateOperatorBlockCode } from "./operator";
 import { generateSensingBlockCode } from "./sensing";
 
@@ -214,7 +218,12 @@ export function generateDataBlockCode(
       const indexExpr = block.inputs.INDEX
         ? resolveInputExpression(target, spriteVar, block.inputs.INDEX)
         : "1";
-      return `(() => { const value = String(${indexExpr}).toLowerCase(); const index = value === "last" ? ${ident}.length - 1 : value === "random" || value === "any" ? Math.floor(Math.random() * ${ident}.length) : Math.floor(Number(value)) - 1; if (index >= 0 && index < ${ident}.length) { ${ident}[index] = ${itemExpr}; myStage.renderList(${JSON.stringify(list.label)}, ${ident}); } })();`;
+      return generateListItemReplacementCode(
+        ident,
+        list.label,
+        indexExpr,
+        itemExpr,
+      );
     }
     case "data_showlist": {
       const name = readFieldString(block.fields, "LIST");
