@@ -52,6 +52,10 @@ function resolveQuestionExpression(
     );
   }
   if (questionBlock.opcode === "sensing_answer") return "myStage.answer";
+  if (questionBlock.opcode === "sensing_keyoptions") {
+    const field = readFieldString(questionBlock.fields, "KEY_OPTION");
+    return JSON.stringify(field ?? "space");
+  }
   if (questionBlock.opcode.startsWith("operator_")) {
     return (
       generateOperatorBlockCode(target, questionBlock, spriteVar) ??
@@ -59,6 +63,21 @@ function resolveQuestionExpression(
     );
   }
   return JSON.stringify("");
+}
+
+function resolveKeyOption(
+  target: ScratchTarget,
+  block: ScratchBlock,
+  spriteVar: string,
+): string {
+  const fieldValue = readFieldString(block.fields, "KEY_OPTION");
+  if (fieldValue !== null) return JSON.stringify(fieldValue);
+
+  const input = block.inputs["KEY_OPTION"];
+  if (!Array.isArray(input)) return JSON.stringify("space");
+
+  return resolveQuestionExpression(target, block, spriteVar, "KEY_OPTION") ||
+    JSON.stringify("space");
 }
 
 /**
@@ -74,6 +93,8 @@ export function generateSensingBlockCode(
       return `await myStage.askAndWait(String(${resolveQuestionExpression(target, block, spriteVar)}));`;
     case "sensing_answer":
       return "myStage.answer";
+    case "sensing_keypressed":
+      return `myStage.isKeyPressed(${resolveKeyOption(target, block, spriteVar)})`;
     case "sensing_touchingobject": {
       const menuBlockId = readInputBlockId(block.inputs, "TOUCHINGOBJECTMENU");
       if (!menuBlockId) return "false";
