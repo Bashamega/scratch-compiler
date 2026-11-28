@@ -13,6 +13,16 @@ export function generateControlBlockCode(
     startBlockId: string | null,
     spriteVar: string,
   ) => string,
+  generateSequenceResult: (
+    target: ScratchTarget,
+    startBlockId: string | null,
+    spriteVar: string,
+  ) => { code: string; yields: boolean },
+  generateExpressionCode: (
+    target: ScratchTarget,
+    blockId: string,
+    spriteVar: string,
+  ) => string | null,
 ): string | null {
   switch (block.opcode) {
     case "control_wait": {
@@ -21,14 +31,23 @@ export function generateControlBlockCode(
     }
     case "control_forever": {
       const substackId = readInputBlockId(block.inputs, "SUBSTACK");
-      const bodyCode = generateSequenceCode(target, substackId, spriteVar);
-
-      // Only add the delay if the bodyCode doesn't already contain 'await new Promise(...setTimeout'
-      const hasAwaitDelay = /\bawait\s+new\s+Promise\s*\(\s*resolve\s*=>\s*setTimeout\s*\(/.test(bodyCode);
+      const body = generateSequenceResult(target, substackId, spriteVar);
 
       return `while (true) {
-${bodyCode.split('\n').map(line => `  ${line}`).join('\n')}
-${hasAwaitDelay ? '' : '  await new Promise(resolve => setTimeout(resolve, 200));\n'}}`;
+${body.code.split('\n').map(line => `  ${line}`).join('\n')}
+${body.yields ? '' : '  await new Promise(resolve => setTimeout(resolve, 200));\n'}}`;
+    }
+    case "control_repeat_until": {
+      const conditionBlockId = readInputBlockId(block.inputs, "CONDITION");
+      const substackId = readInputBlockId(block.inputs, "SUBSTACK");
+      const conditionSource = conditionBlockId
+        ? generateExpressionCode(target, conditionBlockId, spriteVar) ?? "false"
+        : "false";
+      const body = generateSequenceResult(target, substackId, spriteVar);
+
+      return `while (!(${conditionSource})) {
+${body.code.split("\n").map((line) => `  ${line}`).join("\n")}
+${body.yields ? "" : "  await new Promise(resolve => setTimeout(resolve, 200));\n"}}`;
     }
     case "control_if": {
       const conditionBlockId = readInputBlockId(block.inputs, "CONDITION");
