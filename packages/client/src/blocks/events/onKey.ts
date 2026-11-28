@@ -16,7 +16,32 @@ function mapScratchKeyToDomKey(scratchKey: string): string | null {
   return keyMap[normalized] ?? normalized;
 }
 
+const pressedKeys = new Set<string>();
+let keyStateTrackingStarted = false;
+
+function startKeyStateTracking() {
+  if (keyStateTrackingStarted || typeof window === "undefined") return;
+
+  window.addEventListener("keydown", (event: KeyboardEvent) => {
+    pressedKeys.add(event.key.toLowerCase());
+  });
+  window.addEventListener("keyup", (event: KeyboardEvent) => {
+    pressedKeys.delete(event.key.toLowerCase());
+  });
+  window.addEventListener("blur", () => pressedKeys.clear());
+  keyStateTrackingStarted = true;
+}
+
+export function isKeyPressed(key: string): boolean {
+  startKeyStateTracking();
+  const domKey = mapScratchKeyToDomKey(key);
+  if (!domKey) return false;
+  if (domKey === "any") return pressedKeys.size > 0;
+  return pressedKeys.has(domKey.toLowerCase());
+}
+
 export function onKey(key: string, callback: () => void | Promise<void>) {
+  startKeyStateTracking();
   const normalizedScratchKey = key.trim().toLowerCase();
   const domKey = mapScratchKeyToDomKey(normalizedScratchKey);
 

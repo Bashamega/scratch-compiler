@@ -10,6 +10,7 @@ import { loadCostumeImage } from "./costumeImage";
 import { ScratchEventBus, type ScratchEventHandler } from "../events/eventBus";
 import { AskAndWaitComponent } from "../components/ask-and-wait";
 import { SoundPlayer } from "./sound";
+import { isKeyPressed } from "../blocks/events/onKey";
 
 export class Stage {
   stage: ScratchTarget;
@@ -86,6 +87,10 @@ export class Stage {
 
   get answer(): string {
     return this.askAndWaitComponent.answer;
+  }
+
+  isKeyPressed(key: string): boolean {
+    return isKeyPressed(key);
   }
 
   /** Kid-friendly draw: draws immediately if possible, otherwise auto on image load */

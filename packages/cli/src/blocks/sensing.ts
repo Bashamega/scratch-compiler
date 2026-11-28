@@ -61,6 +61,26 @@ function resolveQuestionExpression(
   return JSON.stringify("");
 }
 
+function resolveKeyOption(target: ScratchTarget, block: ScratchBlock): string {
+  const fieldValue = readFieldString(block.fields, "KEY_OPTION");
+  if (fieldValue !== null) return fieldValue;
+
+  const input = block.inputs["KEY_OPTION"];
+  if (!Array.isArray(input)) return "space";
+
+  const value = input[1];
+  if (Array.isArray(value) && typeof value[1] === "string") {
+    return value[1];
+  }
+  if (typeof value === "string") {
+    const menuBlock = target.blocks[value];
+    if (menuBlock) {
+      return readFieldString(menuBlock.fields, "KEY_OPTION") ?? "space";
+    }
+  }
+  return "space";
+}
+
 /**
  * Generates runtime calls for supported sensing blocks.
  */
@@ -74,6 +94,8 @@ export function generateSensingBlockCode(
       return `await myStage.askAndWait(String(${resolveQuestionExpression(target, block, spriteVar)}));`;
     case "sensing_answer":
       return "myStage.answer";
+    case "sensing_keypressed":
+      return `myStage.isKeyPressed(${JSON.stringify(resolveKeyOption(target, block))})`;
     case "sensing_touchingobject": {
       const menuBlockId = readInputBlockId(block.inputs, "TOUCHINGOBJECTMENU");
       if (!menuBlockId) return "false";

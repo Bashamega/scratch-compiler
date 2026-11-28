@@ -166,6 +166,7 @@ function generateExpressionCode(
   }
   if (
     block.opcode === "sensing_answer" ||
+    block.opcode === "sensing_keypressed" ||
     block.opcode === "sensing_touchingobject" ||
     block.opcode === "sensing_touchingcolor"
   ) {
