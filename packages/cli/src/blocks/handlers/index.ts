@@ -7,6 +7,9 @@ import { generateOperatorBlockCode } from "../operator";
 import { generateDataBlockCode } from "../data";
 import { generateEventStackBlockCode } from "../event-stack";
 import { generateSoundBlockCode } from "../sound";
+import { readInputBlockId } from "../utils";
+
+type GeneratedSequence = { code: string; yields: boolean };
 
 /**
  * Step through a chain of Scratch blocks, returning the generated code.
@@ -16,9 +19,18 @@ export function generateSequenceCode(
   startBlockId: string | null,
   spriteVar: string,
 ): string {
+  return generateSequenceResult(target, startBlockId, spriteVar).code;
+}
+
+function generateSequenceResult(
+  target: ScratchTarget,
+  startBlockId: string | null,
+  spriteVar: string,
+): GeneratedSequence {
   const code: string[] = [];
   const visited = new Set<string>();
   let currentBlockId = startBlockId;
+  let yields = false;
 
   while (currentBlockId) {
     if (visited.has(currentBlockId)) {
@@ -42,6 +54,7 @@ export function generateSequenceCode(
     }
 
     const blockCode = generateBlockCode(target, block, spriteVar);
+    if (blockMayYield(target, block)) yields = true;
     if (blockCode) {
       code.push(blockCode);
     } else {
@@ -51,7 +64,62 @@ export function generateSequenceCode(
     currentBlockId = block.next;
   }
 
-  return code.join("\n");
+  return { code: code.join("\n"), yields };
+}
+
+function blockMayYield(
+  target: ScratchTarget,
+  block: ScratchBlock,
+  visited = new Set<string>(),
+): boolean {
+  switch (block.opcode) {
+    case "control_wait":
+    case "control_forever":
+    case "control_repeat_until":
+    case "sensing_askandwait":
+    case "sound_playuntildone":
+    case "event_broadcastandwait":
+      return true;
+    case "control_if":
+      return sequenceMayYield(
+        target,
+        readInputBlockId(block.inputs, "SUBSTACK"),
+        visited,
+      );
+    case "control_if_else":
+      return (
+        sequenceMayYield(
+          target,
+          readInputBlockId(block.inputs, "SUBSTACK"),
+          visited,
+        ) ||
+        sequenceMayYield(
+          target,
+          readInputBlockId(block.inputs, "SUBSTACK2"),
+          visited,
+        )
+      );
+    default:
+      return false;
+  }
+}
+
+function sequenceMayYield(
+  target: ScratchTarget,
+  startBlockId: string | null,
+  visited = new Set<string>(),
+): boolean {
+  let currentBlockId = startBlockId;
+  while (currentBlockId) {
+    if (visited.has(currentBlockId)) return false;
+    visited.add(currentBlockId);
+
+    const block = target.blocks[currentBlockId];
+    if (!block) return false;
+    if (blockMayYield(target, block, visited)) return true;
+    currentBlockId = block.next;
+  }
+  return false;
 }
 
 /**
@@ -80,6 +148,8 @@ export function generateBlockCode(
         block,
         spriteVar,
         generateSequenceCode,
+        generateSequenceResult,
+        generateExpressionCode,
       );
     case "event":
       return generateEventStackBlockCode(target, block, spriteVar);
@@ -88,6 +158,30 @@ export function generateBlockCode(
     default:
       return null;
   }
+}
+
+function generateExpressionCode(
+  target: ScratchTarget,
+  blockId: string,
+  spriteVar: string,
+): string | null {
+  const block = target.blocks[blockId];
+  if (!block) return null;
+
+  if (block.opcode.startsWith("operator_")) {
+    return generateOperatorBlockCode(target, block, spriteVar);
+  }
+  if (
+    block.opcode === "sensing_answer" ||
+    block.opcode === "sensing_touchingobject" ||
+    block.opcode === "sensing_touchingcolor"
+  ) {
+    return generateSensingBlockCode(target, block, spriteVar);
+  }
+  if (block.opcode === "data_variable" || block.opcode === "data_listcontents") {
+    return generateDataBlockCode(target, block, spriteVar);
+  }
+  return null;
 }
 
 export { readFieldString } from "../utils";
