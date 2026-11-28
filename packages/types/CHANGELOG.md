@@ -1,5 +1,11 @@
 # @scratch-compiler/types
 
+## 0.2.0
+
+### Minor Changes
+
+- 8e25431: Upgrade Typescript to the latest version
+
 ## 0.1.1
 
 ### Patch Changes
