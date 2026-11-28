@@ -1,5 +1,15 @@
 # @scratch-compiler/cli
 
+## 3.3.0
+
+### Minor Changes
+
+- aed6bb0: Compile connected reporter blocks in motion inputs.
+- aed6bb0: Add motin set x an y
+- e16d87f: Add iskeypress function
+- a110128: Add control_repeat_until block
+- 504a059: Compile looks set-size blocks and update sprite size at runtime.
+
 ## 3.2.0
 
 ### Minor Changes

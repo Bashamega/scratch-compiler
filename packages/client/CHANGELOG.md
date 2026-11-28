@@ -1,5 +1,13 @@
 # @scratch-compiler/client
 
+## 1.5.0
+
+### Minor Changes
+
+- aed6bb0: Add motin set x an y
+- e16d87f: Add iskeypress function
+- 504a059: Compile looks set-size blocks and update sprite size at runtime.
+
 ## 1.4.0
 
 ### Minor Changes
