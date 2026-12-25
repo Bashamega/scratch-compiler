@@ -22,3 +22,15 @@ The rendering engine automatically handles the translation from these Scratch co
 ## Event Handling
 
 The `Sprite` class provides a scalable way to wire up converted JavaScript blocks to user interactions (clicks, flags, and keypresses), bridging the gap between the compiled Scratch logic and the browser environment.
+
+## Supported Blocks
+
+See [blocks.md](blocks.md) for the full list of Scratch blocks the compiler supports.
+
+## Other Runtime Features
+
+- **Broadcasts**: `broadcast` / `broadcastAndWait` are routed through the `Stage`.
+- **Keyboard state**: the `Stage` tracks pressed keys (`isKeyPressed(key)`).
+- **Ask and wait**: `Stage.askAndWait(question)` shows a prompt and resolves with the typed answer.
+- **Monitors**: variable and list monitors are rendered as an overlay (`showVariable`, `hideVariable`, `renderVariable`, `showList`, `hideList`, `renderList`).
+- **Sound**: `playSound`, `playSoundUntilDone` and `setVolume` on both `Stage` and `Sprite`.

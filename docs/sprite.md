@@ -41,8 +41,23 @@ Moves the sprite instantly to the specified (x, y) coordinates on the stage.
 ### `turnRight(degrees: number)` / `turnLeft(degrees: number)`
 Rotates the sprite relative to its current direction.
 
+### `motionSetX(x: number)` / `motionSetY(y: number)`
+Sets only the x or y coordinate of the sprite.
+
 ### `nextCostume()`
 Cycles to the next costume in the sprite's costume list.
+
+### `switchCostumeTo(costume: number | string)`
+Switches to a costume by index or name.
+
+### `setSizeTo(size: number)`
+Sets the sprite size (percentage). Non-finite values are ignored with a warning.
+
+### `playSound(name: string)` / `playSoundUntilDone(name: string)` / `setVolume(volume: number)`
+Plays a sound from the sprite's sounds, or sets its volume.
+
+### `isTouchingColor(color: string): boolean`
+Checks whether the sprite overlaps the given color on the stage.
 
 ### `hide()`
 Makes the sprite invisible on the stage.

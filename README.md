@@ -28,18 +28,22 @@ This project is managed as a PNPM workspace:
 The project is currently in early development.
 
 ### Supported Features
-- [x] Extraction of `.sb3` archives.
-- [x] Automated asset extraction (Images, SVGs, Audio).
-- [x] Migration of project structure (Stage and Sprite initial states).
-- [x] Generation of a readable `main.js` file.
-- [x] Basic rendering engine using Konva.js.
-- [x] Basic events (flag, click, keypress, broadcast).
+- [x] Extraction of `.sb3` archives and automated asset extraction (images, SVGs, audio).
+- [x] Migration of project structure (Stage and Sprite initial states) and generation of a readable `main.js`.
+- [x] Rendering engine using Konva.js.
+- [x] Block compilation for the categories below (see [docs/blocks.md](docs/blocks.md) for opcode details):
+  - **Events**: green flag, key pressed, sprite clicked, broadcast received, broadcast, broadcast and wait.
+  - **Motion**: move, turn left/right, go to x/y, set x, set y, if on edge bounce.
+  - **Looks**: show, hide, next costume, switch costume, switch backdrop, set size.
+  - **Sound**: play sound, play sound until done, set volume.
+  - **Control**: wait, forever, if, if/else, repeat until.
+  - **Sensing**: ask and wait, answer, key pressed, mouse x/y, touching object, touching color.
+  - **Operators**: and, not, equals.
+  - **Data**: variables (set, change, show, hide) and lists (add, insert, replace, delete all, show, hide, contents), with on-stage monitors.
 - [x] Monorepo setup with optimized build pipeline (esbuild + TSC).
 
 ### In Progress / Roadmap
-- [ ] Block execution engine (interpreting Scratch scripts).
-- [ ] Support for Scratch variables and lists.
-- [ ] Sound playback integration.
+- [ ] Remaining blocks (arithmetic/string operators, `repeat`, custom blocks, more looks and motion blocks, etc.).
 - [ ] Advanced graphic effects (ghost, color, etc.).
 - [ ] Pen extension support.
 

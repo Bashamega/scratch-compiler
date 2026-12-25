@@ -31,6 +31,21 @@ Changes the current backdrop to the costume with the matching `assetId` and trig
 stage.change('some-asset-id');
 ```
 
+### `addSprite(sprite: Sprite)`
+Registers a sprite with the stage.
+
+### `askAndWait(question: string): Promise<string>`
+Shows an ask prompt and resolves with the user's answer.
+
+### `isKeyPressed(key: string): boolean`
+Returns whether a key is currently held down.
+
+### `playSound(name)` / `playSoundUntilDone(name)` / `setVolume(volume)`
+Sound playback and volume for the stage.
+
+### Monitors
+`showVariable(name)`, `hideVariable(name)`, `renderVariable(name, value)`, `showList(name)`, `hideList(name)`, `renderList(name, value)` control the on-stage variable and list monitors.
+
 ## Event Handling
 
 The `Stage` supports Scratch-style events via `on(...)`:
