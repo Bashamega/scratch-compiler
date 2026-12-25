@@ -1,5 +1,11 @@
 # @scratch-compiler/cli
 
+## 3.4.0
+
+### Minor Changes
+
+- 70e43a4: Compile data_replaceitemoflist blocks.
+
 ## 3.3.0
 
 ### Minor Changes
